@@ -6,11 +6,11 @@ The lightest domain, and almost entirely recognition: match a need to an observa
 
 - **Monitoring vs observability:** monitoring checks for failures you predicted (dashboards, thresholds). Observability gives enough signal to investigate failures you didn't predict.
 
-| Pillar | What it is | Answers | CNCF tooling |
-| --- | --- | --- | --- |
-| Metrics | Labeled numbers over time | Is it healthy, and what are the trends? | Prometheus |
-| Logs | Timestamped event records | What happened on this Pod at this moment? | Fluentd, Fluent Bit |
-| Traces | One request across services, as spans | Which hop is slow or failing? | OpenTelemetry (instrument), Jaeger (store and view) |
+| Pillar  | What it is                            | Answers                                   | CNCF tooling                                        |
+| ------- | ------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
+| Metrics | Labeled numbers over time             | Is it healthy, and what are the trends?   | Prometheus                                          |
+| Logs    | Timestamped event records             | What happened on this Pod at this moment? | Fluentd, Fluent Bit                                 |
+| Traces  | One request across services, as spans | Which hop is slow or failing?             | OpenTelemetry (instrument), Jaeger (store and view) |
 
 - **Prometheus** (graduated; the second project to join CNCF): **pull model**. It scrapes HTTP endpoints (conventionally `/metrics`) found through Kubernetes service discovery, stores samples as time series keyed by metric name + labels, and is queried with PromQL, e.g. `rate(http_requests_total{job="api"}[5m])`.
 - **Exporters** translate other systems into Prometheus format: node_exporter (host metrics), kube-state-metrics (object state such as Deployments and Pods).
@@ -31,24 +31,24 @@ The lightest domain, and almost entirely recognition: match a need to an observa
 - **CNCF definition techniques (memorize the five):** containers, service meshes, microservices, immutable infrastructure, declarative APIs. Resulting systems: loosely coupled, resilient, manageable, observable, driven by automation.
 - **Trap:** cloud native does not require a public cloud. The definition covers private and hybrid, and on-premises works.
 
-| | Monolith | Microservices |
-| --- | --- | --- |
-| Deploy | Whole app every time | Each service independently |
-| Scale | Everything together | Only the busy service |
-| Failure | One bug can take down all | Contained to a service |
-| Ops complexity | Low | High (network calls, versioning, tracing) |
-| Fit | Small teams, early products | Independent teams and scaling needs |
+|                | Monolith                    | Microservices                             |
+| -------------- | --------------------------- | ----------------------------------------- |
+| Deploy         | Whole app every time        | Each service independently                |
+| Scale          | Everything together         | Only the busy service                     |
+| Failure        | One bug can take down all   | Contained to a service                    |
+| Ops complexity | Low                         | High (network calls, versioning, tracing) |
+| Fit            | Small teams, early products | Independent teams and scaling needs       |
 
 - **Immutable infrastructure:** replace, never patch in place. Build a new image, roll it out, discard the old one. Payoffs: reproducible deploys, easy rollback, no configuration drift. "SSH in and hotfix" is the anti-pattern.
 - **Declarative APIs:** state the outcome, not the steps; control loops continuously drive actual state toward desired state (self-healing). Manifests in version control underpin GitOps.
 - **Autoscalers:**
 
-| Autoscaler | Scales | Trigger |
-| --- | --- | --- |
-| HPA | Pod replica count | CPU, memory, or custom metrics vs a target |
-| VPA | Each Pod's CPU/memory requests | Observed usage |
-| Cluster Autoscaler | Node count | Unschedulable Pending Pods, or idle nodes |
-| KEDA (graduated) | Replicas from external events, including to zero | Queue depth and similar event sources |
+| Autoscaler         | Scales                                           | Trigger                                    |
+| ------------------ | ------------------------------------------------ | ------------------------------------------ |
+| HPA                | Pod replica count                                | CPU, memory, or custom metrics vs a target |
+| VPA                | Each Pod's CPU/memory requests                   | Observed usage                             |
+| Cluster Autoscaler | Node count                                       | Unschedulable Pending Pods, or idle nodes  |
+| KEDA (graduated)   | Replicas from external events, including to zero | Queue depth and similar event sources      |
 
 - Mnemonic: HPA = more Pods, VPA = resized Pods, Cluster Autoscaler = more nodes, KEDA = events and zero.
 - **Serverless:** servers still exist; you just don't manage them. Scale-to-zero means idle costs nothing on managed platforms. FaaS = individual functions triggered by events. Trade-offs: cold starts, stateless and short-lived work.
@@ -62,11 +62,11 @@ The lightest domain, and almost entirely recognition: match a need to an observa
 - **CNCF** = nonprofit, part of the **Linux Foundation**, founded in 2015 to give cloud native open source projects neutral stewardship. Kubernetes (donated by Google) was its first project; Prometheus was second. It holds trademarks, funds infrastructure and events, and enforces governance. It does not sell products.
 - **Maturity levels (exactly three, in order):**
 
-| Level | Signals | Cue |
-| --- | --- | --- |
-| Sandbox | Early, experimental; may change a lot or never advance | "experimental", "new idea" |
-| Incubating | Real production users, active contributors, maturing | "growing adoption" |
-| Graduated | Stable, widely adopted, production-ready; multi-org committers, governance, security review | "production-ready" |
+| Level      | Signals                                                                                     | Cue                        |
+| ---------- | ------------------------------------------------------------------------------------------- | -------------------------- |
+| Sandbox    | Early, experimental; may change a lot or never advance                                      | "experimental", "new idea" |
+| Incubating | Real production users, active contributors, maturing                                        | "growing adoption"         |
+| Graduated  | Stable, widely adopted, production-ready; multi-org committers, governance, security review | "production-ready"         |
 
 - **Trap:** "alpha", "certified", or "archived" offered as a maturity level is a distractor.
 - Kubernetes graduated first, Prometheus second.
@@ -76,11 +76,11 @@ The lightest domain, and almost entirely recognition: match a need to an observa
 - **CNCF Code of Conduct** sets expected behavior across projects and events.
 - **Personas:**
 
-| Persona | Who |
-| --- | --- |
-| End user | Runs cloud native tech in production but doesn't sell it; feedback informs TOC decisions |
+| Persona         | Who                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| End user        | Runs cloud native tech in production but doesn't sell it; feedback informs TOC decisions |
 | Vendor / member | Builds products and services, funds the foundation, employs maintainers, owns no project |
-| Ambassador | Recognized advocate (meetups, talks, teaching); no project authority |
+| Ambassador      | Recognized advocate (meetups, talks, teaching); no project authority                     |
 
 - **Where to collaborate:** GitHub (code, issues, "good first issue" labels), Kubernetes and CNCF Slack, public recorded SIG meetings, KubeCon + CloudNativeCon (several regions per year), LFX mentorship and Google Summer of Code.
 

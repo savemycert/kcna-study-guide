@@ -9,11 +9,11 @@ Networking, security, troubleshooting, and storage for running workloads. Most q
 - **Pod IPs change** on every replacement. Never hard-code them; that is why Services exist.
 - **CNI plugin** implements the model: attaches each Pod to the network, assigns its IP from the Pod range, and connects nodes. No working CNI → nodes stay NotReady and Pods get no IPs.
 
-| Plugin | Known for | NetworkPolicy |
-| --- | --- | --- |
-| Flannel | Simple overlay, basic connectivity | Not enforced by Flannel alone |
-| Calico | Routed networking | Enforced, with extended policy features |
-| Cilium | eBPF-based networking and flow visibility | Enforced |
+| Plugin  | Known for                                 | NetworkPolicy                           |
+| ------- | ----------------------------------------- | --------------------------------------- |
+| Flannel | Simple overlay, basic connectivity        | Not enforced by Flannel alone           |
+| Calico  | Routed networking                         | Enforced, with extended policy features |
+| Cilium  | eBPF-based networking and flow visibility | Enforced                                |
 
 - **Service** = stable ClusterIP + DNS name for Pods matched by a label selector. Ready matching Pods become endpoints, tracked in EndpointSlices.
 
@@ -23,31 +23,31 @@ metadata: { name: orders }
 spec:
   selector: { app: orders }
   ports:
-  - port: 80          # what clients call
-    targetPort: 8080  # what the container listens on
+    - port: 80 # what clients call
+      targetPort: 8080 # what the container listens on
 ```
 
 - **kube-proxy** (every node) watches Services and EndpointSlices and programs kernel rules (iptables by default) that rewrite ClusterIP traffic to a real Pod IP. It does not assign IPs or answer DNS.
 - **Service types:**
 
-| Type | Reachable from | Mechanism | Scenario cue |
-| --- | --- | --- | --- |
-| ClusterIP (default) | Inside cluster | Virtual IP | "internal service-to-service" |
-| NodePort | Any node IP, port 30000–32767 by default | Same port opened on every node | "quick external access, dev/test" |
-| LoadBalancer | One external IP | Cloud provider provisions a load balancer | "expose publicly on a cloud" |
-| Headless (`clusterIP: None`) | In cluster | DNS returns individual Pod IPs, no load balancing | "StatefulSet", "address a specific replica" |
-| ExternalName | In cluster | DNS CNAME to an outside hostname | "internal alias for an external service" |
+| Type                         | Reachable from                           | Mechanism                                         | Scenario cue                                |
+| ---------------------------- | ---------------------------------------- | ------------------------------------------------- | ------------------------------------------- |
+| ClusterIP (default)          | Inside cluster                           | Virtual IP                                        | "internal service-to-service"               |
+| NodePort                     | Any node IP, port 30000–32767 by default | Same port opened on every node                    | "quick external access, dev/test"           |
+| LoadBalancer                 | One external IP                          | Cloud provider provisions a load balancer         | "expose publicly on a cloud"                |
+| Headless (`clusterIP: None`) | In cluster                               | DNS returns individual Pod IPs, no load balancing | "StatefulSet", "address a specific replica" |
+| ExternalName                 | In cluster                               | DNS CNAME to an outside hostname                  | "internal alias for an external service"    |
 
 - **Nesting:** LoadBalancer includes NodePort includes ClusterIP. On bare metal with no provider integration, a LoadBalancer Service stays pending.
 - **CoreDNS** runs as a Deployment in `kube-system` behind a Service usually named `kube-dns`. `orders.shop.svc.cluster.local`; short name `orders` inside `shop`, `orders.shop` from elsewhere. Its only job is name resolution.
 - **Ingress** = layer 7 rules (host, path, TLS termination) that route to Services. One entry point, many apps.
 - **Trap:** an Ingress object with no Ingress controller does nothing. Controllers include Traefik, HAProxy, and cloud-provider controllers. Gateway API is the more expressive successor.
 
-| | Service | Ingress |
-| --- | --- | --- |
-| Layer | 4 (TCP/UDP) | 7 (HTTP/HTTPS) |
-| Routes by | Port | Hostname and path |
-| TLS termination | No | Yes |
+|                 | Service                       | Ingress            |
+| --------------- | ----------------------------- | ------------------ |
+| Layer           | 4 (TCP/UDP)                   | 7 (HTTP/HTTPS)     |
+| Routes by       | Port                          | Hostname and path  |
+| TLS termination | No                            | Yes                |
 | Extra component | None (kube-proxy is built in) | Ingress controller |
 
 - **NetworkPolicy:** namespaced, selects Pods via `podSelector`, lists allowed ingress/egress peers (Pod selectors, namespace selectors, IP blocks).
@@ -58,7 +58,7 @@ kind: NetworkPolicy
 metadata: { name: deny-all-inbound, namespace: shop }
 spec:
   podSelector: {}
-  policyTypes: ["Ingress"]
+  policyTypes: ['Ingress']
 ```
 
 - **Enforcement lives in the CNI plugin.** A plugin without policy support silently ignores these objects.
@@ -70,12 +70,12 @@ spec:
 
 - **4Cs, outer to inner: Cloud → Cluster → Container → Code.** An inner layer cannot be more secure than the layers around it. The model is defense in depth.
 
-| Layer | Example controls |
-| --- | --- |
-| Cloud | Cloud IAM, network perimeter, locking down control plane hosts |
-| Cluster | RBAC, Pod Security Admission, NetworkPolicy, Secret encryption at rest, etcd protection |
-| Container | Image scanning, minimal bases, non-root, dropped capabilities |
-| Code | Dependency scanning, static analysis, TLS between services, input validation |
+| Layer     | Example controls                                                                        |
+| --------- | --------------------------------------------------------------------------------------- |
+| Cloud     | Cloud IAM, network perimeter, locking down control plane hosts                          |
+| Cluster   | RBAC, Pod Security Admission, NetworkPolicy, Secret encryption at rest, etcd protection |
+| Container | Image scanning, minimal bases, non-root, dropped capabilities                           |
+| Code      | Dependency scanning, static analysis, TLS between services, input validation            |
 
 - **Request path:** authentication → authorization (RBAC) → admission control → stored in etcd.
 - **RBAC least privilege:** narrowest verbs, resources, and scope. A CI job that updates Deployments in one namespace needs a Role there, not a ClusterRoleBinding to `cluster-admin`.
@@ -84,22 +84,22 @@ spec:
 - **Volume vs env delivery:** mounted Secret files pick up changes; env vars are fixed at container start and leak more easily into logs. Prefer volumes for sensitive values.
 - **PodSecurityPolicy was removed in 1.25.** Replacement: **Pod Security Admission (PSA)**, a built-in admission controller applying the Pod Security Standards via namespace labels.
 
-| Standard | Allows | Fit |
-| --- | --- | --- |
-| Privileged | Anything | Trusted infra agents (CNI, storage) |
-| Baseline | Blocks known escalations (privileged containers, host namespaces) | Typical apps |
-| Restricted | Requires hardening (non-root, dropped capabilities, and more) | Sensitive workloads |
+| Standard   | Allows                                                            | Fit                                 |
+| ---------- | ----------------------------------------------------------------- | ----------------------------------- |
+| Privileged | Anything                                                          | Trusted infra agents (CNI, storage) |
+| Baseline   | Blocks known escalations (privileged containers, host namespaces) | Typical apps                        |
+| Restricted | Requires hardening (non-root, dropped capabilities, and more)     | Sensitive workloads                 |
 
 - **PSA modes:** `enforce` (reject), `audit` (log), `warn` (warn the client, still admit). Example label: `pod-security.kubernetes.io/enforce: restricted`.
 - **securityContext hardening** (Pod-level defaults, container-level overrides):
 
-| Field | Blocks |
-| --- | --- |
-| `runAsNonRoot: true` | Running the process as root |
-| `allowPrivilegeEscalation: false` | Gaining privileges beyond the parent (e.g. setuid) |
-| `readOnlyRootFilesystem: true` | Writing tools or altering binaries in the image filesystem |
-| `capabilities.drop: [ALL]` | Kernel capabilities the app does not need |
-| `seccompProfile.type: RuntimeDefault` | Unneeded system calls |
+| Field                                 | Blocks                                                     |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `runAsNonRoot: true`                  | Running the process as root                                |
+| `allowPrivilegeEscalation: false`     | Gaining privileges beyond the parent (e.g. setuid)         |
+| `readOnlyRootFilesystem: true`        | Writing tools or altering binaries in the image filesystem |
+| `capabilities.drop: [ALL]`            | Kernel capabilities the app does not need                  |
+| `seccompProfile.type: RuntimeDefault` | Unneeded system calls                                      |
 
 - **NetworkPolicy as a control:** stops lateral movement. Default-deny plus narrow frontend→api and api→db rules means a compromised frontend has no route to the database. Cluster layer.
 - **Admission control:** after authorization, admission controllers may mutate or reject objects. Webhooks let policy engines such as OPA Gatekeeper and Kyverno enforce custom rules (trusted registries only, limits required).
@@ -111,37 +111,37 @@ spec:
 
 - **Four-command ladder:** `get` (what state?) → `describe` (why? read Events) → `logs` (what did the app say?) → `exec` (what does it look like inside?).
 
-| Symptom | Start with |
-| --- | --- |
-| Pending | `kubectl describe pod` (FailedScheduling) |
-| CrashLoopBackOff | `kubectl logs <pod> --previous` |
-| ImagePullBackOff | `kubectl describe pod` (pull errors) |
-| Running but misbehaving | `kubectl logs`, then `kubectl exec -it <pod> -- sh` |
-| Service returns nothing | `kubectl describe service`, `kubectl get endpoints` |
-| Many failures on one node | `kubectl get nodes`, `kubectl describe node` |
+| Symptom                   | Start with                                          |
+| ------------------------- | --------------------------------------------------- |
+| Pending                   | `kubectl describe pod` (FailedScheduling)           |
+| CrashLoopBackOff          | `kubectl logs <pod> --previous`                     |
+| ImagePullBackOff          | `kubectl describe pod` (pull errors)                |
+| Running but misbehaving   | `kubectl logs`, then `kubectl exec -it <pod> -- sh` |
+| Service returns nothing   | `kubectl describe service`, `kubectl get endpoints` |
+| Many failures on one node | `kubectl get nodes`, `kubectl describe node`        |
 
 - **Five Pod phases:** Pending, Running, Succeeded, Failed, Unknown (node stopped reporting).
 - **Trap:** the STATUS column is not the phase. CrashLoopBackOff shows on a Pod whose phase is Running; ImagePullBackOff and ContainerCreating show during Pending. A crashing long-running server restarts inside a Running Pod rather than moving to Failed.
 - **Pending is normal briefly;** it matters only when it lasts.
 
-| Reason | Image pulled? | Started? | Cause and where to look |
-| --- | --- | --- | --- |
-| ErrImagePull → ImagePullBackOff | No | No | Bad name/tag or missing registry credentials; Events |
-| ErrImageNeverPull | Not allowed | No | Pull policy Never and image not on the node |
-| ContainerCreating (stuck) | n/a | No | Often a volume that won't mount; FailedMount event |
-| CrashLoopBackOff | Yes | Yes, keeps exiting | Bad config, missing dependency; `logs --previous` |
-| OOMKilled | Yes | Killed | Exceeded memory limit, typically exit code 137 |
+| Reason                          | Image pulled? | Started?           | Cause and where to look                              |
+| ------------------------------- | ------------- | ------------------ | ---------------------------------------------------- |
+| ErrImagePull → ImagePullBackOff | No            | No                 | Bad name/tag or missing registry credentials; Events |
+| ErrImageNeverPull               | Not allowed   | No                 | Pull policy Never and image not on the node          |
+| ContainerCreating (stuck)       | n/a           | No                 | Often a volume that won't mount; FailedMount event   |
+| CrashLoopBackOff                | Yes           | Yes, keeps exiting | Bad config, missing dependency; `logs --previous`    |
+| OOMKilled                       | Yes           | Killed             | Exceeded memory limit, typically exit code 137       |
 
 - **Event reasons:** FailedScheduling, FailedMount, Unhealthy (probe failure), Killing (restart after liveness failures), pull BackOff. Events are namespaced and short-lived (roughly an hour by default). `kubectl get events` lists them per namespace.
 - **Log flags:** `-c` picks a container in multi-container Pods; `--previous` reads the crashed instance; `-f` follows; `-l app=x` spans Pods. Apps should log to stdout/stderr.
 - **exec limits:** needs a running container; minimal images may have no shell.
 - **Probes:**
 
-| Probe | Question | On failure |
-| --- | --- | --- |
-| Liveness | Is it stuck? | Container restarted |
-| Readiness | Can it take traffic now? | Removed from Service endpoints, no restart |
-| Startup | Done booting? | Holds off the other two; restart only if it never passes |
+| Probe     | Question                 | On failure                                               |
+| --------- | ------------------------ | -------------------------------------------------------- |
+| Liveness  | Is it stuck?             | Container restarted                                      |
+| Readiness | Can it take traffic now? | Removed from Service endpoints, no restart               |
+| Startup   | Done booting?            | Holds off the other two; restart only if it never passes |
 
 - Probe mechanisms: HTTP GET, TCP connect, exec command, gRPC. A rising restart count with liveness failures can mean the probe itself is too aggressive.
 - **Service with no endpoints:** selector doesn't match Pod labels (typo, label changed in a new revision) or matching Pods aren't ready. Endpoints exist but connections refused → `targetPort` mismatch.
@@ -154,20 +154,20 @@ spec:
 - **Why:** a container's writable layer is gone on restart; Pod-scoped storage is gone when the Pod goes.
 - **Ephemeral volumes:**
 
-| Volume | Backed by | Use | Caveat |
-| --- | --- | --- | --- |
-| emptyDir | Node disk or memory | Scratch; sharing files between a Pod's containers | Deleted with the Pod (survives container restarts) |
-| configMap | ConfigMap | Config files | Read-only |
-| secret | Secret | Credentials and certs as files | Read-only |
-| hostPath | Node filesystem | Node agents reading host paths | Ties Pod to a node; security risk |
+| Volume    | Backed by           | Use                                               | Caveat                                             |
+| --------- | ------------------- | ------------------------------------------------- | -------------------------------------------------- |
+| emptyDir  | Node disk or memory | Scratch; sharing files between a Pod's containers | Deleted with the Pod (survives container restarts) |
+| configMap | ConfigMap           | Config files                                      | Read-only                                          |
+| secret    | Secret              | Credentials and certs as files                    | Read-only                                          |
+| hostPath  | Node filesystem     | Node agents reading host paths                    | Ties Pod to a node; security risk                  |
 
 - **PV vs PVC:** PersistentVolume = supply (cluster-scoped, real storage, static or dynamic). PersistentVolumeClaim = demand (namespaced request by size, access mode, class). Binding is one-to-one. **Pods reference the claim, never the PV.**
 
 ```yaml
 volumes:
-- name: data
-  persistentVolumeClaim:
-    claimName: pg-data
+  - name: data
+    persistentVolumeClaim:
+      claimName: pg-data
 ```
 
 - **Access modes (exactly four):** RWO ReadWriteOnce (read-write, one **node**), ROX ReadOnlyMany, RWX ReadWriteMany (many nodes; NFS-style file storage), RWOP ReadWriteOncePod (one **Pod** cluster-wide; CSI only).

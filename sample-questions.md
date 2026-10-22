@@ -47,34 +47,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Kubernetes Fundamentals*
 
-**In the Kubernetes control plane, which component exposes the Kubernetes API and acts as the single front door that all clients and other components communicate through?** Choose one.
+**kubectl, the kubelet on each node and every controller send their requests to one control plane component, which authenticates, authorizes and validates each request before it is stored. Which component is it?** Choose one.
 
 - **a.** kube-scheduler
 - **b.** etcd
 - **c.** kube-apiserver
-- **d.** kubelet
+- **d.** kube-controller-manager
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ The scheduler is a client of the API server, not a front door. It watches for unscheduled Pods through the API and writes its node choice back through the API.
-- **b** ❌ etcd is the backing datastore, and only the kube-apiserver talks to it. Clients and other components never contact etcd directly.
-- **c** ✅ The kube-apiserver serves the Kubernetes REST API. Every client (kubectl, controllers, the scheduler, the kubelet) interacts with the cluster exclusively through it.
-- **d** ❌ The kubelet is the per-node agent that runs Pods. It talks to the API server; it does not serve the cluster API itself.
+- **a** ❌ The scheduler is itself a client of that component: it watches for unscheduled Pods and submits node bindings through it. It does not receive requests from kubectl.
+- **b** ❌ etcd stores the objects once they are accepted, but clients never talk to it. Only the API server reads and writes etcd.
+- **c** ✅ The kube-apiserver exposes the Kubernetes REST API. kubectl, kubelets and controllers all go through it, and it authenticates, authorizes, validates and persists each request.
+- **d** ❌ The controller-manager runs the control loops, which are clients of the API server. It does not front requests from kubectl or kubelets.
 
-**The concept.** The kube-apiserver is the hub of a Kubernetes cluster: it exposes the REST API, validates and processes requests, and is the only path to the cluster's state.
+**The concept.** The kube-apiserver is the front end of the Kubernetes control plane. Every client - kubectl, the kubelet on each node, the scheduler and the controllers - talks to the cluster only through its REST API.
 
-**Why this is correct.** Everything in Kubernetes flows through the API server - kubectl commands, controller reconciliation, scheduler decisions, and kubelet status reports. etcd is a tempting answer because it holds the state, but it sits behind the API server and is never contacted directly by clients. The scheduler and kubelet are both consumers of the API, not providers of it.
+**Why this is correct.** The stem describes the component that receives requests from every other component and checks them (authentication, authorization, validation) before persisting them. That is the kube-apiserver. etcd is tempting because it is where the data ends up, but nothing except the API server talks to etcd. The scheduler and controller-manager are clients of the API server, not the endpoint other clients call.
 
 **How to reason it out**
 
-1. A client such as kubectl sends an HTTPS request to the kube-apiserver.
-2. The API server authenticates, authorizes, and validates the request.
-3. The API server persists any change to etcd, and other components observe it through the API.
+1. List who sends the requests: kubectl, kubelets and controllers.
+2. Ask which single component all of them talk to.
+3. Remember that the scheduler and controllers are clients, and etcd sits behind the API server.
+4. Conclude: the kube-apiserver.
 
-> **Exam tip:** kube-apiserver is the single entry point to the cluster - all components and clients go through it.
+> **Exam tip:** Every request in Kubernetes goes through the kube-apiserver; nothing else is a front door.
 
 </details>
 
@@ -89,9 +90,9 @@ For many more, with the same explanation on every option, use the [KCNA practice
 **Which Kubernetes component is the only one that reads from and writes to etcd directly?** Choose one.
 
 - **a.** kube-apiserver
-- **b.** kube-proxy
-- **c.** kube-controller-manager
-- **d.** kubelet
+- **b.** kubelet
+- **c.** kube-proxy
+- **d.** kube-controller-manager
 
 <details>
 <summary>Show answer and explanation</summary>
@@ -99,9 +100,9 @@ For many more, with the same explanation on every option, use the [KCNA practice
 **Answer: a**
 
 - **a** ✅ By design, the kube-apiserver is the only component with a direct connection to etcd. All other components read and write cluster state through the API server.
-- **b** ❌ kube-proxy watches Service and endpoint information via the API server to program network rules. It does not talk to etcd.
-- **c** ❌ Controllers watch and update objects through the kube-apiserver. They never open a connection to etcd themselves.
-- **d** ❌ The kubelet reports Pod and node status to the kube-apiserver over the API. It has no direct access to etcd.
+- **b** ❌ The kubelet reports Pod and node status to the kube-apiserver over the API. It has no direct access to etcd.
+- **c** ❌ kube-proxy watches Service and endpoint information via the API server to program network rules. It does not talk to etcd.
+- **d** ❌ Controllers watch and update objects through the kube-apiserver. They never open a connection to etcd themselves.
 
 **The concept.** etcd is the cluster's source of truth, but access to it is deliberately funneled through a single component: the kube-apiserver.
 
@@ -125,34 +126,34 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Kubernetes Fundamentals*
 
-**When you run a command such as kubectl get pods, which component does kubectl actually communicate with?** Choose one.
+**An administrator runs kubectl logs for a container in a Pod that is running on worker node node-3. To which component does kubectl send this request?** Choose one.
 
-- **a.** The etcd datastore directly
-- **b.** The container runtime on the node
-- **c.** The kubelet on each worker node directly
-- **d.** The kube-apiserver, over HTTPS
+- **a.** The etcd datastore that holds the cluster state
+- **b.** The container runtime running on worker node node-3
+- **c.** The kubelet agent running on worker node node-3
+- **d.** The kube-apiserver in the cluster's control plane
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ etcd is only ever accessed by kube-apiserver. kubectl has no direct connection to etcd.
-- **b** ❌ The container runtime is invoked by the kubelet, never directly by a client such as kubectl.
-- **c** ❌ kubectl never talks to a node's kubelet directly. The kubelet is contacted by kube-apiserver, not by the client tool.
-- **d** ✅ kubectl is an HTTP client for the Kubernetes API. Every command it runs becomes a REST request sent to kube-apiserver, which is the only component clients talk to.
+- **a** ❌ etcd stores API objects, not container logs, and only kube-apiserver talks to etcd. kubectl never connects to it.
+- **b** ❌ The container runtime is driven by the kubelet on the node, never directly by a client tool such as kubectl.
+- **c** ❌ Tempting because the logs physically live on node-3, but kubectl has no direct path to a kubelet. The kube-apiserver contacts the kubelet on the client's behalf.
+- **d** ✅ Correct. kubectl is a client of the Kubernetes API, so even node-level commands such as logs and exec go to kube-apiserver, which authorizes them and then relays to the kubelet on node-3.
 
-**The concept.** kubectl is a thin client. It translates commands into REST calls against the Kubernetes API and sends them to kube-apiserver over HTTPS.
+**The concept.** kubectl is a thin client of the Kubernetes API: every command, including logs and exec, becomes an HTTPS request to kube-apiserver.
 
-**Why this is correct.** kube-apiserver is the single front door of the cluster: it authenticates the request, checks it against RBAC, validates it, and persists or reads the result in etcd. kubectl has no other network path into the cluster - it never reaches nodes, kubelets, the container runtime, or etcd on its own.
+**Why this is correct.** kube-apiserver is the cluster's single entry point. For kubectl logs it authenticates the caller, checks RBAC (the pods/log subresource) and then fetches the log stream from the kubelet on the target node, proxying it back. The kubelet and the runtime are where the logs come from, which makes them tempting, but neither is reachable from kubectl directly, and etcd holds only API objects.
 
 **How to reason it out**
 
-1. kubectl reads the active context from kubeconfig to find the cluster address and credentials.
-2. kubectl builds an HTTPS request for the requested API resource and sends it to kube-apiserver.
-3. kube-apiserver authenticates and authorizes the request, then reads or writes the result, typically via etcd.
+1. Recall that kubectl only knows the API server address from its kubeconfig context.
+2. Note that a node-level command still needs authentication and RBAC, which only the API server performs.
+3. The API server then relays to the kubelet on the node, which reads the container's logs from the runtime.
 
-> **Exam tip:** kubectl only ever talks to kube-apiserver over the Kubernetes API - it never contacts nodes, kubelets, the runtime, or etcd directly.
+> **Exam tip:** Every kubectl command goes to kube-apiserver; node-level commands like logs and exec are relayed to the kubelet by the API server.
 
 </details>
 
@@ -203,35 +204,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Kubernetes Fundamentals*
 
-**From the perspective of the Linux kernel, what is a container?** Choose one.
+**From the Linux kernel's point of view, what is a running container?** Choose one.
 
-- **a.** A network device that routes traffic between Pods
-- **b.** A physical server reserved for a single application
-- **c.** A virtual machine that runs its own dedicated guest kernel
-- **d.** An isolated process that shares the host operating system kernel with other containers
+- **a.** A guest operating system that boots its own kernel on a hypervisor
+- **b.** A unikernel image compiled together with a minimal kernel
+- **c.** A chroot directory that a process is confined to by the host
+- **d.** An isolated process that runs on the same kernel as the host
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ Routing traffic between Pods is handled by cluster networking components such as kube-proxy and CNI plugins, not by the container itself.
-- **b** ❌ A container is a software construct, not a piece of physical hardware; many containers can run on one physical or virtual server.
-- **c** ❌ Running a dedicated guest kernel is what a virtual machine does, not a container; this is the key distinction between the two technologies.
-- **d** ✅ A container is not a separate machine; it is a normal process that the kernel isolates using namespaces and constrains using cgroups, while all containers on a host still share that one kernel.
+- **a** ❌ That describes a virtual machine. A container never boots a kernel of its own; it runs on the host's.
+- **b** ❌ A unikernel links the application with its own library kernel and boots like a VM. Containers do not carry a kernel at all.
+- **c** ❌ chroot only changes the visible root directory. A container also gets its own PID, network and other namespaces plus cgroup limits, so it is far more than a chroot.
+- **d** ✅ Correct. A container is an ordinary process (or group of processes) that the shared host kernel isolates with namespaces and constrains with cgroups.
 
-**The concept.** A container is an isolated process running on a shared host kernel, not a separate machine.
+**The concept.** A container is an isolated process on the host kernel, not a separate machine.
 
-**Why this is correct.** Containers rely on the host Linux kernel's namespaces and cgroups to create isolation without the overhead of a separate operating system, so a container is fundamentally just a constrained process.
+**Why this is correct.** The kernel sees a container as a normal process placed in its own namespaces and cgroups. Nothing in a container boots or carries a kernel, which rules out the VM and unikernel answers; chroot is only one small piece of the isolation a container gets.
 
 **How to reason it out**
 
-1. The host runs a single Linux kernel.
-2. Namespaces give each container its own view of processes, network, and mounts.
-3. Cgroups limit how much CPU and memory each container can consume.
-4. The result is an isolated process, not a full separate machine.
+1. Ask whether anything in the option boots its own kernel; if so it is a VM-style construct.
+2. Recall that a container shares the host kernel.
+3. Recall that namespaces and cgroups, not just a changed root directory, make the process a container.
+4. Pick the option describing an isolated process on the shared kernel.
 
-> **Exam tip:** A container is an isolated process sharing the host kernel, unlike a VM which carries its own kernel.
+> **Exam tip:** To the kernel, a container is just an isolated, constrained process on the shared host kernel.
 
 </details>
 
@@ -243,34 +244,34 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Kubernetes Fundamentals*
 
-**What role does etcd play in a Kubernetes cluster?** Choose one.
+**Which description matches the job etcd does in Kubernetes?** Choose one.
 
-- **a.** It runs the containers for control plane workloads
-- **b.** It is a distributed key-value store holding the cluster's state and configuration
-- **c.** It load balances traffic between Pods
-- **d.** It decides which node each Pod should run on
+- **a.** Picks the node on which each newly created Pod will run
+- **b.** Stores every API object as consistent key-value data
+- **c.** Caches container images close to nodes so Pods start faster
+- **d.** Spreads Service traffic across the healthy backend Pods
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Containers are run by the container runtime under the kubelet's direction. etcd stores data; it does not execute workloads.
-- **b** ✅ etcd is a consistent, distributed key-value database. Every Kubernetes object - Pods, Services, ConfigMaps, and more - is persisted there, making it the cluster's source of truth.
-- **c** ❌ Traffic distribution to Pods is handled by Services together with kube-proxy's network rules, not by etcd.
-- **d** ❌ Node selection is the job of kube-scheduler. etcd merely stores the resulting assignment as part of the Pod object.
+- **a** ❌ Node selection is the kube-scheduler's job. The scheduler records its decision through the API server, which stores it in etcd, but etcd makes no decisions.
+- **b** ✅ etcd is the consistent, distributed key-value store behind the API server. Every object you create - Pods, Deployments, Services, Secrets - is persisted there.
+- **c** ❌ Images are pulled from a container registry by the container runtime on each node. etcd holds no images.
+- **d** ❌ That is the Service data path, implemented by kube-proxy rules on each node. etcd is not in the traffic path.
 
-**The concept.** etcd is the consistent, highly available key-value datastore that backs all Kubernetes cluster data - the definitive record of the cluster's desired and observed state.
+**The concept.** etcd is the consistent, distributed key-value store that holds the whole cluster state. The API server is the only component that reads and writes it.
 
-**Why this is correct.** Every API object lives in etcd, which is why losing etcd without a backup means losing the cluster's state. The distractors assign etcd active behaviors - running containers, balancing traffic, scheduling - but etcd is purely a datastore: the scheduler, kube-proxy, and the container runtime perform those actions, and etcd just records the outcomes via the API server.
+**Why this is correct.** etcd is the cluster's single source of truth: every API object is stored there as key-value data, which is why backing up etcd is how you back up a cluster. Placement (the scheduler), traffic distribution (kube-proxy) and image distribution (registries and the runtime) are other components' jobs; etcd only stores the records those jobs produce.
 
 **How to reason it out**
 
-1. The kube-apiserver writes every created or updated object into etcd.
-2. Controllers and the scheduler read that state (through the API server) to make decisions.
-3. Because etcd holds the source of truth, backing it up is how you back up the cluster.
+1. Recall that etcd is a datastore, not an active controller.
+2. Rule out options that make decisions or move traffic or images.
+3. Pick the option that describes persistent storage of API objects.
 
-> **Exam tip:** etcd is the cluster's key-value source of truth - it stores state, and only the API server accesses it.
+> **Exam tip:** etcd stores the cluster state; it does not schedule, route or run anything.
 
 </details>
 
@@ -282,34 +283,34 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Kubernetes Fundamentals*
 
-**What is the primary purpose of a kubeconfig file?** Choose one.
+**A developer's workstation has a file at ~/.kube/config that kubectl reads on every command. What does this file store?** Choose one.
 
-- **a.** It defines the desired state of application Pods
-- **b.** It configures CPU and memory limits for containers
-- **c.** It stores cluster addresses, user credentials, and named contexts that kubectl uses to connect to clusters
-- **d.** It stores Role and RoleBinding definitions
+- **a.** The default CPU and memory limits applied to containers created by kubectl
+- **b.** The desired state of the Deployments and Pods running in each cluster
+- **c.** The API server addresses, user credentials and contexts that kubectl uses
+- **d.** The Roles and RoleBindings that decide what each user may do in a cluster
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ Pod desired state is defined in Kubernetes manifests such as Deployments and Pods, not in kubeconfig.
-- **b** ❌ Container resource limits are set in Pod specs or LimitRange objects, not in kubeconfig.
-- **c** ✅ kubeconfig holds the information kubectl needs to reach a cluster and authenticate: cluster endpoints, credentials, and the contexts that combine them.
-- **d** ❌ RBAC objects live inside the cluster as API resources; they are not stored in the local kubeconfig file.
+- **a** ❌ Per-container defaults come from a LimitRange object in a namespace, not from anything on the client.
+- **b** ❌ Desired state lives in manifests applied to the cluster and is persisted in etcd, not in the client-side kubeconfig file.
+- **c** ✅ Correct. kubeconfig lists clusters (API server URLs and CA data), users (credentials) and contexts that pair them, which is how kubectl knows where to connect and as whom.
+- **d** ❌ RBAC objects are API resources stored inside the cluster. kubeconfig carries credentials, but the permissions attached to them are evaluated by the API server.
 
-**The concept.** kubeconfig is a local configuration file that tells kubectl which cluster to talk to, which identity to authenticate as, and which namespace to default to.
+**The concept.** A kubeconfig file is kubectl's connection profile: clusters, users and the contexts that combine them.
 
-**Why this is correct.** Without kubeconfig, kubectl would have no way to locate the cluster's API server or prove who is making the request. It is purely client-side configuration for connecting - it holds no cluster state such as Pods, RBAC rules, or resource limits.
+**Why this is correct.** kubectl needs two things before it can send a request: where the API server is and which credentials to present. kubeconfig supplies both, plus named contexts that let one workstation switch between clusters. Everything else in the options - desired state, RBAC grants and default limits - lives inside the cluster as API objects.
 
 **How to reason it out**
 
-1. kubectl reads the kubeconfig file (by default ~/.kube/config) on startup.
-2. It resolves the active context to a cluster entry (API server address, CA data) and a user entry (credentials).
-3. kubectl uses those details to send authenticated requests to kube-apiserver.
+1. Ask whether the item is client-side connection information or cluster-side state.
+2. Connection information (server URL, CA data, credentials, context) belongs in kubeconfig.
+3. Workloads, RBAC objects and LimitRanges are API objects stored in the cluster.
 
-> **Exam tip:** kubeconfig is client-side connection configuration - clusters, users, and contexts - not a store of cluster resources.
+> **Exam tip:** kubeconfig tells kubectl where to connect and as whom; everything about what runs or who is allowed lives in the cluster.
 
 </details>
 
@@ -321,34 +322,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Kubernetes Fundamentals*
 
-**The kube-scheduler places a Pod on a node in two phases. Which answer lists the phases in the correct order?** Choose one.
+**The kube-scheduler decides where a new Pod runs in two phases. Which answer describes those phases in the correct order?** Choose one.
 
-- **a.** Bind the Pod to a random node, then verify the node can run it and move it if not
-- **b.** Evict lower priority Pods from every node, then place the new Pod on the emptiest node
-- **c.** Filter the nodes that can feasibly run the Pod, then score the remaining nodes and bind the Pod to the highest scoring one
-- **d.** Score every node in the cluster, then filter out the nodes with the lowest scores
+- **a.** Bind the Pod to any available node, then check feasibility and rebind it if the check fails
+- **b.** Evict lower-priority Pods from busy nodes, then bind the new Pod to the emptiest node
+- **c.** Filter out the nodes that cannot run the Pod, then score the rest and bind it to the best one
+- **d.** Score every node in the cluster, then drop each node whose score falls below a set cut-off
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ The scheduler never binds first and checks later. Feasibility is established before binding, and Kubernetes does not move a bound Pod to fix a bad placement.
-- **b** ❌ Eviction is not a standard scheduling phase. Preemption can occur for high priority Pods, but normal scheduling is filter then score, not evict then place.
-- **c** ✅ Correct. Filtering removes nodes that cannot run the Pod at all, and scoring ranks the feasible nodes so the scheduler can pick the best.
-- **d** ❌ This reverses the phases. Scoring only happens on nodes that already passed filtering; infeasible nodes are never scored.
+- **a** ❌ The scheduler never binds first and checks afterwards. Binding is the final step, written only after a node has passed filtering and won scoring.
+- **b** ❌ Preemption is a fallback the scheduler tries only after filtering finds no feasible node for a higher-priority Pod; it is not one of the two normal phases.
+- **c** ✅ Correct. Filtering removes infeasible nodes (insufficient requests, unmatched selectors, untolerated taints); scoring ranks the survivors and the Pod is bound to the highest-scoring node.
+- **d** ❌ Scoring comes second, and only feasible nodes are scored. A low score never removes a node; only failing a filter (resources, selectors, taints, ports) does.
 
-**The concept.** Kube-scheduler decisions are made in two ordered phases: filtering, which produces the set of feasible nodes, and scoring, which ranks those nodes to choose the best one.
+**The concept.** Each scheduling cycle has two phases: filtering finds the nodes that can run the Pod at all, and scoring ranks those feasible nodes so the scheduler can pick the best one.
 
-**Why this is correct.** Filtering applies hard constraints such as resource requests, nodeSelector, required affinity, and taints. Any node that fails a filter is discarded. Scoring then applies soft preferences such as preferred affinity and resource balance to the surviving nodes, and the Pod is bound to the node with the highest score.
+**Why this is correct.** Filtering is a pass/fail test applied to every node: does it have enough unrequested CPU and memory for the Pod's requests, do its labels satisfy the nodeSelector and required affinity, does the Pod tolerate its taints? Only nodes that pass are scored, using soft factors such as preferred affinity and resource balance, and the Pod is bound to the winner. Scoring cannot rescue a node that failed a filter, preemption is only a fallback when no node is feasible, and binding is always the last step, never the first.
 
 **How to reason it out**
 
-1. Filtering: every node is checked against the Pod's hard requirements, producing the list of feasible nodes.
-2. Scoring: each feasible node receives a score based on soft preferences and scheduler plugins.
-3. Binding: the scheduler assigns the Pod to the highest scoring feasible node; if no node passes filtering, the Pod stays Pending.
+1. Filtering: drop every node that fails a hard requirement of the Pod.
+2. Scoring: rank the remaining feasible nodes by soft preferences and balance.
+3. Binding: assign the Pod to the highest-scoring node; the kubelet there starts it.
+4. If filtering leaves no node, the Pod stays Pending (and preemption may be attempted for higher-priority Pods).
 
-> **Exam tip:** The scheduler filters for feasibility first, then scores the survivors; hard rules eliminate nodes, soft rules rank them.
+> **Exam tip:** Filter first (can it run here?), then score (where is it best?), then bind.
 
 </details>
 
@@ -360,34 +362,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Container Orchestration*
 
-**In the Kubernetes flat networking model, which statement is true?** Choose one.
+**Pod A on node 1 opens a TCP connection to Pod B on node 2 using Pod B's IP address. No Service is involved. Under the Kubernetes network model, how does Pod B see this connection?** Choose one.
 
-- **a.** Every Pod is assigned its own unique IP address, and Pods can reach each other directly without NAT
-- **b.** Pods can only communicate with other Pods scheduled on the same node
-- **c.** Every Pod shares the IP address of the node it runs on
-- **d.** Pod-to-Pod communication always requires going through a Service
+- **a.** It arrives from Pod A's own IP address, with no address translation along the way
+- **b.** It is relayed by kube-proxy on node 2, which rewrites the destination to Pod B's address
+- **c.** It arrives with node 1's IP as its source, as Pods send traffic using their node's address
+- **d.** It is dropped at node 2, since cross-node Pod traffic has to target a Service's cluster IP
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ This is the core requirement of the Kubernetes networking model: unique Pod IPs and NAT-free Pod-to-Pod communication.
-- **b** ❌ The flat model explicitly allows Pods to communicate across nodes, not just locally.
-- **c** ❌ Kubernetes gives each Pod its own IP address distinct from the node's IP; Pods do not share the host network by default.
-- **d** ❌ Services provide a stable access point, but Pods can talk to each other directly using their own IPs without a Service in the middle.
+- **a** ✅ The model requires every Pod to have its own cluster-wide IP and to reach every other Pod, on any node, without NAT, so Pod B sees Pod A's real address.
+- **b** ❌ kube-proxy only handles traffic sent to Service virtual IPs. A connection addressed straight to a Pod IP is routed by the network the CNI plugin set up, not rewritten by kube-proxy.
+- **c** ❌ Pods do not borrow their node's address: each Pod has its own IP, and the model requires Pod-to-Pod traffic to keep it. Masquerading to the node IP is the single-host Docker habit, not the Kubernetes model.
+- **d** ❌ No Service is needed for Pod-to-Pod traffic. Services add a stable name and virtual IP in front of Pods, but any Pod can reach any other Pod's IP directly, on any node.
 
-**The concept.** Kubernetes mandates a flat network model where every Pod gets a unique, cluster-wide routable IP address.
+**The concept.** Kubernetes defines a flat network: every Pod gets its own IP address, and every Pod can reach every other Pod on any node without network address translation.
 
-**Why this is correct.** The Kubernetes networking model requires that every Pod receives its own IP, and that any Pod can reach any other Pod's IP directly without address translation, regardless of which node they run on.
+**Why this is correct.** Because the model forbids NAT between Pods, the packet reaches Pod B carrying Pod A's own IP as its source. The tempting wrong answers import other mechanisms: hiding behind the node IP is how containers behave on a single Docker host, a Service is an optional stable front door rather than a requirement, and kube-proxy only acts on traffic addressed to a Service's virtual IP.
 
 **How to reason it out**
 
-1. Recall that Kubernetes networking is built on three fundamental requirements: unique Pod IPs, NAT-free Pod-to-Pod communication, and agent-to-Pod communication.
-2. Eliminate options describing node-shared IPs, same-node-only communication, or a mandatory Service hop, since none matches the flat model.
-3. Confirm the remaining option describes unique IPs plus direct, NAT-free reachability.
+1. Note that the connection targets a Pod IP directly, not a Service.
+2. Recall the model's rules: unique Pod IPs and Pod-to-Pod reachability across nodes without NAT.
+3. Eliminate options that add NAT, a mandatory Service or kube-proxy to direct Pod traffic.
+4. Conclude Pod B sees Pod A's real IP.
 
-> **Exam tip:** Every Pod gets its own IP, and Pods reach each other directly without NAT, this is the foundation the rest of Kubernetes networking builds on.
+> **Exam tip:** Pod to Pod means real IP to real IP, across nodes, with no NAT in between.
 
 </details>
 
@@ -399,34 +402,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Container Orchestration*
 
-**Which component is responsible for implementing the Kubernetes Pod networking model, including assigning Pod IP addresses and enabling cross-node routing?** Choose one.
+**After a new cluster is bootstrapped with kubeadm, every node reports NotReady and newly created Pods never receive an IP address. Which component has most likely not been installed yet?** Choose one.
 
-- **a.** kube-proxy
-- **b.** CoreDNS
-- **c.** kube-scheduler
-- **d.** The CNI (Container Network Interface) plugin
+- **a.** The CoreDNS add-on in the kube-system namespace
+- **b.** kube-proxy on each of the worker nodes
+- **c.** The kube-scheduler on the control plane node
+- **d.** A CNI network plugin such as Calico or Flannel
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ kube-proxy programs Service routing rules on each node; it does not assign Pod IP addresses.
-- **b** ❌ CoreDNS provides DNS-based name resolution inside the cluster; it plays no role in assigning Pod IPs or routing packets.
-- **c** ❌ kube-scheduler decides which node a Pod runs on based on resources and constraints; it does not implement Pod networking.
-- **d** ✅ The CNI plugin is what actually wires up Pod networking, assigns Pod IPs, and enables cross-node routing; core Kubernetes only defines the requirements.
+- **a** ❌ CoreDNS answers name lookups. It runs as ordinary Pods that themselves need Pod networking, so it cannot be what gives Pods their IPs.
+- **b** ❌ kube-proxy implements Service virtual IPs. Without it Services break, but Pods still get IPs from the CNI plugin and nodes can become Ready.
+- **c** ❌ A missing scheduler leaves Pods Pending and unassigned, but it does not make the nodes themselves report NotReady.
+- **d** ✅ The CNI plugin assigns Pod IPs and wires the Pod network. Until one is installed, the kubelet reports the network as not ready, so nodes stay NotReady and Pods get no address.
 
-**The concept.** Core Kubernetes defines the networking requirements but delegates the actual implementation to a pluggable CNI plugin.
+**The concept.** Kubernetes defines the network model but delegates its implementation to a Container Network Interface (CNI) plugin, which attaches each Pod to the network and assigns its IP.
 
-**Why this is correct.** The CNI plugin (such as Calico, Cilium, or Flannel) is installed into the cluster specifically to satisfy the flat networking model by assigning Pod IPs and routing traffic between nodes.
+**Why this is correct.** Both symptoms point to the same gap. The kubelet marks a node NotReady while its network plugin is not ready, and Pod IP assignment is the CNI plugin's job, so a fresh kubeadm cluster stays in this state until a plugin such as Calico, Cilium or Flannel is applied. A missing scheduler would leave Pods Pending without making nodes NotReady; kube-proxy and CoreDNS sit on top of Pod networking rather than providing it.
 
 **How to reason it out**
 
-1. Recognize that Kubernetes itself does not ship a built-in network data plane.
-2. Match each control-plane component to its actual job: scheduler places Pods, kube-proxy handles Service routing, CoreDNS handles name resolution.
-3. Identify the CNI plugin as the component that fulfills the Pod IP assignment and cross-node routing requirement.
+1. List the two symptoms: nodes NotReady, and Pods without IPs.
+2. Ask which component both assigns Pod IPs and gates node readiness.
+3. Rule out the scheduler (placement only), kube-proxy (Services only) and CoreDNS (names only).
+4. Pick the CNI plugin.
 
-> **Exam tip:** The CNI plugin, not core Kubernetes, is what actually implements Pod networking.
+> **Exam tip:** No CNI plugin means no Pod IPs and NotReady nodes: kubeadm leaves installing one to you.
 
 </details>
 
@@ -441,31 +445,31 @@ For many more, with the same explanation on every option, use the [KCNA practice
 **In the 4Cs of Cloud Native Security model, what are the four layers, ordered from outermost to innermost?** Choose one.
 
 - **a.** Cloud, Cluster, Container, Code
-- **b.** Cluster, Cloud, Code, Container
-- **c.** Cloud, Compute, Container, Compliance
-- **d.** Code, Container, Cluster, Cloud
+- **b.** Cloud, Cluster, Code, Container
+- **c.** Code, Container, Cluster, Cloud
+- **d.** Cloud, Container, Cluster, Code
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ This is the standard 4Cs ordering: the physical or virtual infrastructure (Cloud) is outermost, then the orchestrator (Cluster), then the runtime (Container), then the application (Code) at the center.
-- **b** ❌ This scrambles the layer order; the correct sequence starts with Cloud, not Cluster.
-- **c** ❌ Compute and Compliance are not part of the 4Cs model; the real layers are Cloud, Cluster, Container, and Code.
-- **d** ❌ This reverses the correct order; the model runs outermost Cloud to innermost Code, not the other way around.
+- **a** ✅ Correct. The infrastructure (Cloud) surrounds Kubernetes (Cluster), which runs workload images and runtimes (Container), which run the application itself (Code).
+- **b** ❌ Code and Container are swapped. The application code runs inside the container, so Code is the innermost layer.
+- **c** ❌ This is the right set of layers listed from the inside out. The model starts at the outermost layer, the Cloud, and ends with Code at the center.
+- **d** ❌ Cluster and Container are swapped. Containers run inside a cluster, so the Cluster layer sits outside the Container layer.
 
-**The concept.** The 4Cs of Cloud Native Security describe nested layers of defense in depth, from the underlying infrastructure down to the application code.
+**The concept.** The 4Cs of Cloud Native Security describe four nested layers of defense in depth, from the infrastructure down to the application.
 
-**Why this is correct.** The four layers, from outermost to innermost, are Cloud (the infrastructure provider), Cluster (the Kubernetes orchestrator), Container (the runtime), and Code (the application itself).
+**Why this is correct.** Each layer runs inside the one before it: application Code runs inside a Container, containers run inside a Cluster, and the cluster runs on a Cloud or datacenter. Reading that nesting from the outside in gives Cloud, Cluster, Container, Code. The distractors use the right four words but swap one adjacent pair or reverse the whole list.
 
 **How to reason it out**
 
-1. Recall that the 4Cs model is a defense-in-depth framework, not a random list.
-2. Recall the specific four terms: Cloud, Cluster, Container, Code.
-3. Order them from the broadest, outermost scope (infrastructure) to the narrowest, innermost scope (application code).
+1. Recall the four layer names: Cloud, Cluster, Container, Code.
+2. Ask what runs inside what: code in a container, a container in a cluster, a cluster on a cloud.
+3. List them from the widest scope to the narrowest.
 
-> **Exam tip:** The 4Cs run Cloud, then Cluster, then Container, then Code, from the outside in.
+> **Exam tip:** Outside in: Cloud, then Cluster, then Container, then Code.
 
 </details>
 
@@ -477,35 +481,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Container Orchestration*
 
-**kubectl get pods shows a Pod's STATUS as Pending. Which of the following best describes what this phase means?** Choose one.
+**A newly created Pod's phase is reported as Pending and stays that way for a few seconds. What does this phase say about the Pod?** Choose one.
 
-- **a.** The Pod is running but one of its containers is failing its liveness probe.
-- **b.** The Pod has been accepted by the cluster, but one or more of its containers has not yet been created or is not yet running.
-- **c.** The kubelet has stopped reporting the Pod's status to the control plane.
-- **d.** All containers in the Pod have terminated and will not be restarted.
+- **a.** Its containers have each terminated, and the kubelet will not restart them again.
+- **b.** The cluster has accepted it, but at least one container is not yet set up and running.
+- **c.** It is bound to a node, and one of its containers is failing a liveness probe check.
+- **d.** The node it was placed on has stopped reporting the Pod's current state to the control plane.
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ A Pod with a container failing its liveness probe is still in the Running phase; the kubelet restarts the container rather than moving the Pod out of Running.
-- **b** ✅ This is exactly what Pending means: the API server accepted the Pod object, but scheduling or container creation has not finished yet, for example the Pod is still waiting to be placed on a node or its image is still being pulled.
-- **c** ❌ That situation produces the Unknown phase, where the control plane has lost contact with the node, not Pending.
-- **d** ❌ That describes the Succeeded or Failed phase, not Pending. Pending only applies before containers are up and running.
+- **a** ❌ That describes the terminal phases, Succeeded or Failed. A Pending Pod has not got its containers running yet, so nothing has terminated.
+- **b** ✅ Pending means the API server accepted the Pod object while scheduling, image pulls or container creation are still under way. A short Pending period is part of every normal start.
+- **c** ❌ Probes only run against started containers, so a Pod with a failing liveness probe is in the Running phase; the kubelet restarts the container inside it.
+- **d** ❌ Losing contact with the node gives the Unknown phase, not Pending.
 
-**The concept.** Kubernetes reports Pod lifecycle status as one of five phases: Pending, Running, Succeeded, Failed, or Unknown, and Pending is the phase before any container in the Pod is confirmed running.
+**The concept.** Every Pod reports one of five phases: Pending, Running, Succeeded, Failed or Unknown. Pending is the phase before all of a Pod's containers are set up and running.
 
-**Why this is correct.** Pending covers the whole period between the API server accepting the Pod object and the point where at least one container starts running. That includes time spent waiting to be scheduled onto a node and time spent waiting for images to be pulled or volumes to be mounted, so a Pod can sit in Pending for very different underlying reasons.
+**Why this is correct.** Pending covers everything between the API server accepting the Pod and its containers running: waiting for the scheduler to bind it to a node, pulling images and creating containers. It is normal for a moment on every start and only signals a problem when it persists. The tempting distractors describe the other phases: all containers terminated is Succeeded or Failed, a failing liveness probe happens to a Running Pod, and a node that stopped reporting yields Unknown.
 
 **How to reason it out**
 
-1. The Pod object is created and accepted by the API server.
-2. The scheduler looks for a node that satisfies the Pod's requirements; until it finds one, the Pod stays Pending.
-3. Once scheduled, the kubelet on that node begins pulling images and creating containers; the Pod remains Pending until a container starts.
-4. As soon as a container is running, the phase moves to Running.
+1. Recall that the phase is a high-level summary of where the Pod is in its lifecycle.
+2. Pending means accepted but not all containers running yet: scheduling, image pull or container creation is still in progress.
+3. Match each distractor to the phase it really describes: terminated containers are Succeeded/Failed, a liveness failure is Running, lost node contact is Unknown.
+4. Treat Pending as a problem only when it persists.
 
-> **Exam tip:** Pending means accepted but not yet running - check kubectl describe pod for the specific reason, such as scheduling or image pull delays.
+> **Exam tip:** Pending = accepted but not yet running; it is normal briefly and a problem only when it lasts.
 
 </details>
 
@@ -517,35 +521,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Container Orchestration*
 
-**In Kubernetes, where is a volume declared for a Pod to use?** Choose one.
+**A container in a Pod needs a volume mounted at /cache. Where is that volume itself defined so the kubelet can set it up?** Choose one.
 
-- **a.** In the container image's Dockerfile.
-- **b.** In the Pod's spec, listing volumes and how each container mounts them.
-- **c.** In a separate Volume API object independent of any Pod.
-- **d.** In the node's kubelet configuration file.
+- **a.** As a standalone Volume object created with kubectl apply
+- **b.** In the Pod spec's volumes list, mounted through volumeMounts
+- **c.** In the kubelet configuration file on each worker node
+- **d.** In a VOLUME instruction in the container image's Dockerfile
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Dockerfiles define what goes into an image, not runtime storage; volumes are a Kubernetes runtime concept declared in the Pod spec.
-- **b** ✅ A Volume is declared inline in the Pod spec's volumes list, and each container's volumeMounts section says where to mount it.
-- **c** ❌ There is no standalone Volume object in the Kubernetes API; a Volume only exists as part of a Pod spec.
-- **d** ❌ The kubelet reads Pod specs to know what volumes to set up; volumes themselves are not configured through kubelet configuration files.
+- **a** ❌ There is no standalone Volume resource in the Kubernetes API. Standalone storage objects are PersistentVolumes, and even those reach a Pod only through a volume entry in its spec.
+- **b** ✅ Correct. A volume is declared in the Pod spec's volumes list, and each container that uses it names it in its volumeMounts with a mount path.
+- **c** ❌ The kubelet sets volumes up from the Pod specs it is given; its own configuration file does not declare per-Pod volumes.
+- **d** ❌ A Dockerfile VOLUME instruction only marks a path in the image. Kubernetes does not turn it into a Pod volume; storage a Pod mounts is declared in the Pod spec.
 
-**The concept.** A Volume in Kubernetes is defined as part of a Pod's spec: the top-level spec.volumes list declares the volume, and each container's volumeMounts section says where to mount it inside that container.
+**The concept.** In Kubernetes a volume is part of the Pod definition: spec.volumes declares each volume and its source, and each container's volumeMounts says where to mount it.
 
-**Why this is correct.** Unlike a PersistentVolume, a plain Volume is not a standalone cluster object - it exists only as a section of the Pod spec that describes where its data comes from, such as emptyDir, configMap, secret, or a PVC reference, and it lives and dies with how that Pod is defined.
+**Why this is correct.** Volumes exist so data can outlive a single container instance, whose own writable filesystem disappears when it is replaced. The Pod spec is where that storage is declared, whether it is an emptyDir, a configMap, a secret or a reference to a PersistentVolumeClaim. There is no separate Volume API object, kubelet configuration does not hold per-Pod volumes, and an image's VOLUME instruction does not create Kubernetes storage.
 
 **How to reason it out**
 
-1. The Pod spec includes a volumes array, each entry naming a volume and its source.
-2. Each container in the same Pod spec lists volumeMounts referencing those volume names.
-3. The kubelet sets up the declared volumes when it creates the Pod's containers.
-4. Any container that mounts the same volume name shares access to the same data.
+1. Recall that the Pod spec is the unit the kubelet acts on.
+2. Find where storage is declared: spec.volumes names each volume and its source.
+3. Find where it is used: each container lists volumeMounts with a mount path.
+4. Rule out options that place the definition outside the Pod spec.
 
-> **Exam tip:** Volumes are declared directly inside the Pod spec, not as a separate top-level API object.
+> **Exam tip:** Volumes are declared in the Pod spec's volumes list and mounted with each container's volumeMounts.
 
 </details>
 
@@ -557,34 +561,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Application Delivery*
 
-**By default, which deployment strategy does a Kubernetes Deployment use when its Pod template is updated?** Choose one.
+**A Deployment manifest sets no strategy field. An engineer changes the container image tag and applies the manifest. How does Kubernetes replace the running Pods?** Choose one.
 
-- **a.** RollingUpdate
-- **b.** Recreate
-- **c.** Canary
-- **d.** Blue-green
+- **a.** It scales a new ReplicaSet up as it scales the old one down
+- **b.** It starts a full second copy, then switches traffic at once
+- **c.** It sends a small share of traffic to one new Pod first
+- **d.** It deletes the old Pods first, then creates the new Pods
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ RollingUpdate is the default Deployment strategy. It gradually replaces old Pods with new ones as the new Pods pass their readiness checks.
-- **b** ❌ Recreate terminates all existing Pods before creating replacements, causing downtime. It must be set explicitly; it is not the default.
-- **c** ❌ Canary is a traffic-splitting pattern usually implemented with a service mesh or a tool such as Argo Rollouts; it is not a native Deployment strategy value.
-- **d** ❌ Blue-green is a deployment pattern implemented with separate environments and a traffic cut-over; it is not a value of the Deployment strategy field.
+- **a** ✅ Correct. With no strategy set, a Deployment uses RollingUpdate: it creates a new ReplicaSet for the changed Pod template and shifts replicas over gradually, bounded by maxSurge and maxUnavailable (25% each by default).
+- **b** ❌ That describes a blue-green release, a pattern you build yourself (for example by repointing a Service selector). It is not a value of the Deployment strategy field and never happens by default.
+- **c** ❌ That describes a canary release, which needs a service mesh or a controller such as Argo Rollouts to hold a traffic split. A plain Deployment has no canary behaviour.
+- **d** ❌ That is the Recreate strategy. It only applies when strategy.type is set to Recreate explicitly; it is not what happens when the field is left out.
 
-**The concept.** Kubernetes Deployments support exactly two strategy field values, RollingUpdate and Recreate, and RollingUpdate is used whenever the strategy is left unspecified.
+**The concept.** RollingUpdate is the default Deployment strategy: a changed Pod template produces a new ReplicaSet that replaces the old one gradually.
 
-**Why this is correct.** RollingUpdate replaces Pods incrementally: the Deployment controller creates a new ReplicaSet, scales it up in steps bounded by maxSurge and maxUnavailable, and scales the old ReplicaSet down only as new Pods become ready. This keeps the application available throughout the update, which is why it is the sensible default.
+**Why this is correct.** When strategy is omitted, Kubernetes fills in strategy.type: RollingUpdate with maxSurge and maxUnavailable of 25%. The controller creates a new ReplicaSet and scales it up while scaling the old one down, so the application keeps serving. Recreate must be chosen explicitly, and blue-green and canary are release patterns built on top of Kubernetes rather than behaviours of a plain Deployment.
 
 **How to reason it out**
 
-1. You update the Pod template in a Deployment, for example a new container image.
-2. The Deployment controller creates a new ReplicaSet for the updated template.
-3. Because no strategy was specified, Kubernetes applies RollingUpdate and scales the new ReplicaSet up and the old one down gradually.
+1. Note that the manifest leaves the strategy field empty, so the default applies.
+2. Recall that the default is RollingUpdate and that the only other built-in value is Recreate.
+3. Match RollingUpdate to its mechanism: a new ReplicaSet grows while the old one shrinks.
+4. Discard the blue-green and canary descriptions, which need extra tooling or manual steps.
 
-> **Exam tip:** RollingUpdate is the Deployment default; Recreate must be chosen explicitly and causes downtime.
+> **Exam tip:** No strategy set means RollingUpdate: a new ReplicaSet scales up while the old one scales down.
 
 </details>
 
@@ -596,34 +601,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Application Delivery*
 
-**Which Deployment strategy terminates all existing Pods before any replacement Pods are created, resulting in a period of downtime?** Choose one.
+**A legacy service holds an exclusive lock on a shared data file, so two versions of it must never run at the same time. A short outage during each release is acceptable. Which release approach meets this requirement?** Choose one.
 
-- **a.** Blue-green
-- **b.** RollingUpdate
-- **c.** Canary
-- **d.** Recreate
+- **a.** RollingUpdate with maxSurge set to 0
+- **b.** RollingUpdate with maxUnavailable set to 0
+- **c.** Blue-green with two Deployments and a selector switch
+- **d.** Deployment strategy type set to Recreate
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: d**
 
-- **a** ❌ Blue-green keeps the old environment fully running until traffic is cut over to the new one; it does not tear down old Pods first.
-- **b** ❌ RollingUpdate keeps old Pods serving while new ones come up, avoiding a full outage.
-- **c** ❌ Canary releases a small subset of new Pods alongside the existing ones; it does not remove all old Pods first.
-- **d** ✅ Recreate scales the old ReplicaSet to zero before creating any Pods from the new ReplicaSet, so there is a gap with no running Pods.
+- **a** ❌ With no surge the controller removes an old Pod before adding a new one, but it still replaces Pods a few at a time, so old and new Pods run side by side for most of the rollout.
+- **b** ❌ With maxUnavailable at 0 the controller must start a new Pod before it removes an old one, so old and new versions are guaranteed to overlap, which is exactly what the lock forbids.
+- **c** ❌ Blue-green runs the full new environment beside the old one before the Service selector is switched, so both versions hold the file at the same time, which the lock forbids.
+- **d** ✅ Correct. Recreate scales the old ReplicaSet to zero and waits for those Pods to terminate before creating any new Pod, so the two versions never coexist; the cost is the downtime the stem accepts.
 
-**The concept.** Recreate is the non-default Deployment strategy that prioritizes a clean cutover over availability.
+**The concept.** Recreate is the opt-in Deployment strategy that removes all old Pods before creating new ones, trading availability for a clean cut-over.
 
-**Why this is correct.** Setting strategy.type to Recreate tells the Deployment controller to scale the old ReplicaSet to zero Pods before scaling the new ReplicaSet up at all, which guarantees no two versions run at once but also guarantees a downtime window.
+**Why this is correct.** Every RollingUpdate variant, whatever its maxSurge and maxUnavailable values, replaces Pods in steps and therefore runs old and new versions together for a while. Only Recreate terminates the whole old ReplicaSet first. The stem accepts a short outage, which is the price Recreate charges. Blue-green also fails: both complete environments run side by side before the traffic switch.
 
 **How to reason it out**
 
-1. A Deployment is configured with strategy.type: Recreate.
-2. On update, the controller scales the existing ReplicaSet down to zero Pods.
-3. Only after all old Pods are gone does the controller scale up the new ReplicaSet.
+1. Identify the hard constraint: versions must never overlap.
+2. Recall that RollingUpdate always overlaps versions during the rollout; maxSurge and maxUnavailable only change the pace.
+3. Pick the one strategy that stops all old Pods before starting new ones.
+4. Confirm the accepted outage matches the downtime Recreate causes.
 
-> **Exam tip:** Recreate trades availability for a clean, non-overlapping cutover between versions.
+> **Exam tip:** If two versions must never run together and downtime is acceptable, use Recreate.
 
 </details>
 
@@ -635,34 +641,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Application Delivery*
 
-**During a rolling update, kubectl get pods shows Pods from both the old and new ReplicaSet running at the same time. Why does this happen?** Choose one.
+**During a rolling update, kubectl get pods lists Pods from both the old and the new ReplicaSet running side by side. Which statement explains this?** Choose one.
 
-- **a.** The rollout is gated on readiness: the old ReplicaSet is scaled down only as new Pods pass their readiness checks and become available.
-- **b.** The Deployment has two separate strategy fields active simultaneously.
-- **c.** This always indicates a misconfiguration that must be fixed immediately.
-- **d.** Kubernetes always keeps every previous ReplicaSet's Pods running permanently.
+- **a.** The old ReplicaSet shrinks only as new Pods become Ready and count as available
+- **b.** The old ReplicaSet keeps its Pods until revisionHistoryLimit old revisions are stored
+- **c.** The old Pods stay until the Service selector is switched over to the new Pods
+- **d.** The old ReplicaSet is removed only after progressDeadlineSeconds has fully elapsed
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: a**
 
-- **a** ✅ RollingUpdate creates a new ReplicaSet and grows it in steps, but only shrinks the old ReplicaSet as new Pods report Ready, so for part of the rollout both ReplicaSets legitimately have running Pods.
-- **b** ❌ A Deployment has a single strategy field at a time; seeing two ReplicaSets is a normal effect of RollingUpdate's gradual replacement, not evidence of multiple strategies.
-- **c** ❌ Seeing both ReplicaSets with Pods during a rollout is completely normal, expected behavior, not a sign of misconfiguration.
-- **d** ❌ Old ReplicaSets are scaled down as the rollout progresses; their Pods are not kept running permanently.
+- **a** ✅ Correct. The Deployment controller scales the new ReplicaSet up in steps and scales the old one down only as new Pods become available, so both run together mid-update.
+- **b** ❌ revisionHistoryLimit only caps how many scaled-down old ReplicaSets are retained for rollback. It has no say in when old Pods are removed during an update.
+- **c** ❌ That describes a blue/green cut-over. In a rolling update the Service selector matches both versions, and the controller, not a selector change, retires old Pods.
+- **d** ❌ progressDeadlineSeconds is a no-progress timeout that sets a condition. A healthy update replaces old Pods long before it, and the deadline never deletes anything.
 
-**The concept.** A two-ReplicaSet picture during a rollout is the expected, healthy shape of a RollingUpdate in progress, not automatically a problem.
+**The concept.** A rolling update is gated on readiness: the old version shrinks only as the new version becomes available.
 
-**Why this is correct.** Because the new ReplicaSet only grows as new Pods become Ready, and the old ReplicaSet only shrinks in step with that growth, both ReplicaSets normally show running Pods for some period during any healthy rollout.
+**Why this is correct.** The controller creates a new ReplicaSet, adds Pods within maxSurge, and removes old Pods within maxUnavailable only as new Pods pass readiness. Seeing both versions running is the normal shape of an update in progress. revisionHistoryLimit and progressDeadlineSeconds are real fields but govern rollback history and stall reporting, and a selector switch is the blue/green pattern.
 
 **How to reason it out**
 
-1. A Deployment update triggers creation of a new ReplicaSet.
-2. The new ReplicaSet scales up as its Pods pass readiness checks.
-3. The old ReplicaSet scales down at the same pace, so kubectl get pods briefly shows Pods from both.
+1. Recall that a Deployment update creates a second ReplicaSet.
+2. Recall that old Pods are removed only as new Pods become available.
+3. Rule out fields that govern history retention or stall reporting.
+4. Conclude that two ReplicaSets with running Pods is expected mid-update.
 
-> **Exam tip:** Two ReplicaSets both holding Pods during an update is expected RollingUpdate behavior, not inherently a fault.
+> **Exam tip:** Mid-rollout, two ReplicaSets with running Pods is normal: old Pods leave only as new ones become available.
 
 </details>
 
@@ -674,34 +681,34 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Architecture*
 
-**Which of the three observability pillars is best described as numeric measurements, such as CPU utilization, sampled and tracked over time?** Choose one.
+**An SRE wants a dashboard of each service's request rate and CPU use over the past week, plus an alert when the rate crosses a threshold. Which observability pillar provides this data?** Choose one.
 
-- **a.** Logs
-- **b.** Alerts
+- **a.** Log entries
+- **b.** Kubernetes Events
 - **c.** Metrics
-- **d.** Traces
+- **d.** Trace spans
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: c**
 
-- **a** ❌ Logs are discrete, timestamped text records of individual events, not continuous numeric trends.
-- **b** ❌ Alerts are notifications triggered by rules evaluated against metrics; they are not one of the three observability pillars.
-- **c** ✅ Metrics are numeric values sampled at intervals to reveal trends over time, such as CPU or memory utilization.
-- **d** ❌ Traces follow a single request as it moves across services; they are not aggregated numeric trends.
+- **a** ❌ Log entries record individual events in detail. Counting them could approximate a rate, but they are costly to aggregate and are not the natural source for week-long numeric trends.
+- **b** ❌ Kubernetes Events report object state changes such as scheduling or restarts; they are short-lived and carry no CPU or request-rate series.
+- **c** ✅ Correct. Metrics are numeric samples stored as time series, cheap to aggregate over long windows and the usual input for dashboards and threshold alerts.
+- **d** ❌ Trace spans follow single requests across services to show where time went; they do not provide aggregated rates and utilization over a week.
 
-**The concept.** Observability rests on three complementary pillars: metrics, logs, and traces. Each answers a different question about a running system.
+**The concept.** Observability data falls into three pillars: metrics, logs and traces, each answering a different question.
 
-**Why this is correct.** Metrics are numeric, time-stamped measurements collected at regular intervals and stored as time series. They are ideal for spotting trends, setting thresholds, and driving alerts and autoscaling decisions, but they cannot tell you the exact sequence of events or the path a single request took.
+**Why this is correct.** Metrics are numeric measurements sampled over time and stored as time series. Because they are just numbers with labels, they are cheap to keep for long periods, easy to aggregate and the natural source for trend dashboards and threshold alerts. Logs carry detail about single events, traces show one request's path, and Kubernetes Events record object state changes rather than numeric trends.
 
 **How to reason it out**
 
-1. An application or node exposes numeric values such as request count or memory bytes used.
-2. A collection system samples those values on a schedule and timestamps each sample.
-3. The samples accumulate into a time series that can be graphed or queried for trends.
+1. Notice the need: numeric values (rate, CPU) over a long window.
+2. Notice the second need: a threshold alert.
+3. Match numeric trends and thresholds to the metrics pillar.
 
-> **Exam tip:** Metrics are the numeric, over-time pillar of observability; logs and traces cover events and request paths respectively.
+> **Exam tip:** Trends and thresholds across many requests come from metrics.
 
 </details>
 
@@ -713,10 +720,10 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Architecture*
 
-**Which observability pillar consists of discrete, timestamped records of individual events, such as an error message or a Pod restart notice?** Choose one.
+**A payment Pod returned a 500 error at 14:03. The developer needs the exact error message and stack trace the application printed at that moment. Which observability data should they look at?** Choose one.
 
-- **a.** Metrics
-- **b.** Dashboards
+- **a.** Events
+- **b.** Metrics
 - **c.** Logs
 - **d.** Traces
 
@@ -725,22 +732,23 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 **Answer: c**
 
-- **a** ❌ Metrics are aggregated numeric trends over time, not individual event records.
-- **b** ❌ A dashboard is a visualization surface for displaying data, not one of the three observability pillars.
-- **c** ✅ Logs are discrete, timestamped text entries that record individual events as they happen, such as an error or a restart.
-- **d** ❌ Traces show the path and timing of a single request across services, not individual discrete event records.
+- **a** ❌ Kubernetes Events describe changes to objects, such as a Pod being scheduled or a container restarting; they do not contain what the application printed.
+- **b** ❌ Metrics would show the error rate rising, but they are aggregated numbers and do not keep the text of an individual error.
+- **c** ✅ Correct. Logs are timestamped records of discrete events and hold the detail of a specific moment, such as an exception message and stack trace.
+- **d** ❌ A trace shows which services the request touched and how long each took, which can locate the failing hop, but it is not where the application's printed stack trace lives.
 
-**The concept.** Logs capture what happened, one event at a time, with enough detail to reconstruct a sequence of activity after the fact.
+**The concept.** Logs capture the detail of individual events; metrics and traces summarize or connect them.
 
-**Why this is correct.** Each log line is a discrete record tied to a specific moment in time, unlike the continuous numeric samples that make up metrics or the multi-hop timing data captured by traces.
+**Why this is correct.** Logs are timestamped records of discrete events, often text or structured JSON, and they carry the full detail of one moment, such as the message and stack trace of an exception. Metrics only count the errors, traces show the request's path and timing, and Kubernetes Events record object lifecycle changes made by Kubernetes, not output from the application.
 
 **How to reason it out**
 
-1. An application or the container runtime emits a line of text describing an event.
-2. The event is stamped with a timestamp and often a severity level.
-3. The resulting log entry can later be searched, filtered, or correlated with other data.
+1. Notice the need: the exact text the application printed.
+2. Rule out aggregated numbers (metrics) and request timelines (traces).
+3. Rule out Kubernetes Events, which come from the control plane, not the application.
+4. Choose logs.
 
-> **Exam tip:** Logs are the discrete, event-by-event pillar of observability.
+> **Exam tip:** The exact detail of one event, such as an error message, lives in logs.
 
 </details>
 
@@ -752,34 +760,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Architecture*
 
-**According to the CNCF definition of cloud native, which set of techniques enables systems that are loosely coupled, resilient, manageable, and observable?** Choose one.
+**The CNCF definition of cloud native names five exemplary techniques that produce loosely coupled, resilient, manageable and observable systems. Which of these is NOT one of the five?** Choose one.
 
-- **a.** Virtual machines, monoliths, manual patching, imperative scripts, and shared databases
-- **b.** Containers, service meshes, microservices, immutable infrastructure, and declarative APIs
-- **c.** Containers, virtual machines, load balancers, firewalls, and CDNs
-- **d.** Microservices, service meshes, serverless functions, cron jobs, and message queues
+- **a.** Immutable infrastructure
+- **b.** GitOps workflows
+- **c.** Declarative APIs
+- **d.** Service meshes
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ These are traditional, pre-cloud-native techniques; the CNCF definition explicitly favors their opposites, such as containers over VMs and immutable infrastructure over manual patching.
-- **b** ✅ These are the five techniques the CNCF definition names as the building blocks of loosely coupled, resilient, manageable, and observable cloud native systems.
-- **c** ❌ This is a mix of infrastructure components, not the five techniques named in the CNCF's cloud native definition.
-- **d** ❌ While some of these are common cloud native patterns, they are not the specific five techniques the CNCF definition names.
+- **a** ❌ Immutable infrastructure is named in the definition: components are replaced with new versions rather than changed in place.
+- **b** ✅ Correct. GitOps is a popular cloud native delivery practice, but it is not one of the five techniques the CNCF definition lists.
+- **c** ❌ Declarative APIs are named in the definition: you state the desired outcome and the system reconciles toward it.
+- **d** ❌ Service meshes are one of the five techniques the definition names, alongside containers, microservices, immutable infrastructure and declarative APIs.
 
-**The concept.** The CNCF's definition of cloud native centers on five named techniques that together produce systems resilient to change and easy to observe and manage.
+**The concept.** The CNCF definition names five exemplary techniques: containers, service meshes, microservices, immutable infrastructure and declarative APIs.
 
-**Why this is correct.** Containers, service meshes, microservices, immutable infrastructure, and declarative APIs are the exact set the CNCF calls out as enabling loosely coupled systems that are resilient, manageable, and observable.
+**Why this is correct.** The definition lists containers, service meshes, microservices, immutable infrastructure and declarative APIs, and says these enable loosely coupled, resilient, manageable and observable systems. GitOps builds on declarative APIs and is widely used in cloud native delivery, which is what makes it tempting, but the definition does not name it. The same trap applies to serverless and message queues.
 
 **How to reason it out**
 
-1. The CNCF defines cloud native as an approach to building and running scalable applications.
-2. It names containers, service meshes, microservices, immutable infrastructure, and declarative APIs as the enabling techniques.
-3. Combined, these techniques produce systems that are loosely coupled, resilient, manageable, and observable.
+1. Recall the five techniques the CNCF definition names.
+2. Check each option against that list.
+3. Remember that popular practices built on top of those techniques, such as GitOps or serverless, are not on the list.
+4. Pick the option that is missing from the definition.
 
-> **Exam tip:** Memorize the five named CNCF cloud native techniques: containers, service meshes, microservices, immutable infrastructure, declarative APIs.
+> **Exam tip:** CNCF definition: containers, service meshes, microservices, immutable infrastructure, declarative APIs. GitOps and serverless are practices, not the five.
 
 </details>
 

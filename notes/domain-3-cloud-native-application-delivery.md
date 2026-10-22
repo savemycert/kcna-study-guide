@@ -8,18 +8,18 @@ How new versions reach a cluster and what to do when one does not arrive cleanly
 - **Two delivery questions:** who applies the manifests (pipeline pushes or in-cluster agent pulls), and how they are produced (hand-written, Helm templates, Kustomize patches).
 - **Built-in Deployment strategies (only two):**
 
-| Strategy | Behavior | Downtime | Knobs |
-| --- | --- | --- | --- |
-| RollingUpdate (default) | New ReplicaSet grows while old shrinks; new Pods must be ready to count | None | `maxSurge`, `maxUnavailable` (both default 25%) |
-| Recreate | Kill all old Pods, then start new ones | Yes | None; use when two versions must never overlap |
+| Strategy                | Behavior                                                                | Downtime | Knobs                                           |
+| ----------------------- | ----------------------------------------------------------------------- | -------- | ----------------------------------------------- |
+| RollingUpdate (default) | New ReplicaSet grows while old shrinks; new Pods must be ready to count | None     | `maxSurge`, `maxUnavailable` (both default 25%) |
+| Recreate                | Kill all old Pods, then start new ones                                  | Yes      | None; use when two versions must never overlap  |
 
 - **Rollout commands:** `kubectl rollout status|history|undo|pause|resume deployment/web`. Rollback is quick because the previous ReplicaSet still exists at zero replicas.
 - **Patterns built on top (not `strategy` values):**
 
-| Pattern | How | Rollback | Cost | Cue |
-| --- | --- | --- | --- | --- |
-| Blue-green | Full second environment; switch all traffic at once (e.g. repoint a Service selector) | Switch back | Double capacity briefly | "two environments", "instant cutover" |
-| Canary | Small traffic share (say 5%) on the new version, raised as metrics stay healthy | Send traffic back to stable | Traffic-splitting tooling | "small percentage of users" |
+| Pattern    | How                                                                                   | Rollback                    | Cost                      | Cue                                   |
+| ---------- | ------------------------------------------------------------------------------------- | --------------------------- | ------------------------- | ------------------------------------- |
+| Blue-green | Full second environment; switch all traffic at once (e.g. repoint a Service selector) | Switch back                 | Double capacity briefly   | "two environments", "instant cutover" |
+| Canary     | Small traffic share (say 5%) on the new version, raised as metrics stay healthy       | Send traffic back to stable | Traffic-splitting tooling | "small percentage of users"           |
 
 - **Canary needs weighted routing** a plain Service can't do: a service mesh (Istio, Linkerd) or Argo Rollouts, which can also run metric analysis and abort automatically.
 - **CI vs CD:** CI turns a commit into a tested, scanned, pushed image. CD deploys it (to production automatically = continuous deployment; with approval = continuous delivery).
@@ -27,13 +27,13 @@ How new versions reach a cluster and what to do when one does not arrive cleanly
 - **GitOps principles:** declarative; versioned and immutable in Git; pulled automatically; continuously reconciled.
 - **GitOps in practice:** ship by merging a PR that bumps the tag; roll back with `git revert`; Git history is the audit log; manual edits show up as drift and can be reverted automatically.
 
-| | Push (pipeline CD) | Pull (GitOps) |
-| --- | --- | --- |
-| Applies changes | External job | Controller in the cluster |
-| Credentials | In CI system | Stay in cluster |
-| Drift | Missed until next run | Detected continuously |
-| Rollback | Rerun an old pipeline | `git revert` |
-| Audit | Pipeline logs | Commit history |
+|                 | Push (pipeline CD)    | Pull (GitOps)             |
+| --------------- | --------------------- | ------------------------- |
+| Applies changes | External job          | Controller in the cluster |
+| Credentials     | In CI system          | Stay in cluster           |
+| Drift           | Missed until next run | Detected continuously     |
+| Rollback        | Rerun an old pipeline | `git revert`              |
+| Audit           | Pipeline logs         | Commit history            |
 
 - **GitOps tools:** Argo CD (web UI with per-app sync status) and Flux (controllers configured through custom resources). Both are graduated CNCF projects and can render plain YAML, Helm, or Kustomize.
 - **Helm (graduated CNCF), the package manager:**
@@ -54,11 +54,11 @@ helm uninstall web
 
 ```yaml
 # overlays/prod/kustomization.yaml
-resources: ["../../base"]
+resources: ['../../base']
 images:
-- { name: acme/cart, newTag: "2.3.0" }
+  - { name: acme/cart, newTag: '2.3.0' }
 replicas:
-- { name: cart, count: 4 }
+  - { name: cart, count: 4 }
 ```
 
 - **Choosing:** Helm to package, version, distribute, or consume third-party software. Kustomize to vary manifests you own without a template language. They combine (Kustomize can post-process Helm output).
@@ -73,21 +73,21 @@ replicas:
 - **Watch it:** `kubectl rollout status deployment/web` never returns on a stall. `kubectl get deployment` shows UP-TO-DATE stuck low while AVAILABLE reflects old Pods. `kubectl get replicasets` shows two ReplicaSets, old mostly full and new small and unready: the signature of a stalled update.
 - **Deployment conditions:**
 
-| Condition | Asks | Notes |
-| --- | --- | --- |
-| Available | Is enough capacity serving now? | Desired minus `maxUnavailable` must be ready |
-| Progressing | Is the rollout moving or done? | False with reason `ProgressDeadlineExceeded` after `progressDeadlineSeconds` (default 600) without progress |
+| Condition   | Asks                            | Notes                                                                                                       |
+| ----------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Available   | Is enough capacity serving now? | Desired minus `maxUnavailable` must be ready                                                                |
+| Progressing | Is the rollout moving or done?  | False with reason `ProgressDeadlineExceeded` after `progressDeadlineSeconds` (default 600) without progress |
 
 - **Trap:** ProgressDeadlineExceeded is only a status. Kubernetes does not roll back, delete the new ReplicaSet, or stop retrying. Available=True with Progressing=False = app up, rollout failed.
 - **Why the new Pods aren't Ready:**
 
-| New Pods show | Likely cause | Confirm with |
-| --- | --- | --- |
-| ImagePullBackOff / ErrImagePull | Tag typo, image never pushed, registry auth | `describe pod` Events |
-| Running, 0/1 Ready | Readiness probe failing (port, path, dependency) | `describe pod`, logs |
-| Pending | Requests don't fit; `maxSurge` needs extra room mid-rollout | Scheduler events |
-| CrashLoopBackOff | New version dies on start | `logs --previous` |
-| CreateContainerConfigError | Referenced ConfigMap or Secret missing | `describe pod` Events |
+| New Pods show                   | Likely cause                                                | Confirm with          |
+| ------------------------------- | ----------------------------------------------------------- | --------------------- |
+| ImagePullBackOff / ErrImagePull | Tag typo, image never pushed, registry auth                 | `describe pod` Events |
+| Running, 0/1 Ready              | Readiness probe failing (port, path, dependency)            | `describe pod`, logs  |
+| Pending                         | Requests don't fit; `maxSurge` needs extra room mid-rollout | Scheduler events      |
+| CrashLoopBackOff                | New version dies on start                                   | `logs --previous`     |
+| CreateContainerConfigError      | Referenced ConfigMap or Secret missing                      | `describe pod` Events |
 
 - **Rollback:** `kubectl rollout history deployment/web` (add `--revision=N` for detail), `kubectl rollout undo deployment/web` (previous) or `--to-revision=N`. A rollback is itself a rolling update and gets a new revision number.
 - **`revisionHistoryLimit`** defaults to 10 retained ReplicaSets; 0 makes undo impossible. The CHANGE-CAUSE column fills only if the `kubernetes.io/change-cause` annotation is set.
