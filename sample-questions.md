@@ -1,6 +1,6 @@
 # KCNA Sample Questions with Answers
 
-20 worked practice questions for the **Kubernetes and Cloud Native Associate (KCNA) (KCNA)** exam. Try each one before you open the answer.
+20 worked practice questions for the **Kubernetes and Cloud Native Associate (KCNA)** exam. Try each one before you open the answer.
 
 For many more, with the same explanation on every option, use the [KCNA practice questions](https://www.savemycert.com/practice/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) on SaveMyCert.
 
@@ -760,35 +760,35 @@ For many more, with the same explanation on every option, use the [KCNA practice
 
 *Cloud Native Architecture*
 
-**The CNCF definition of cloud native names five exemplary techniques that produce loosely coupled, resilient, manageable and observable systems. Which of these is NOT one of the five?** Choose one.
+**The CNCF definition of cloud native lists technologies and architectures that cloud native systems typically combine. Which of these is NOT on that list?** Choose one.
 
-- **a.** Immutable infrastructure
+- **a.** Service meshes
 - **b.** GitOps workflows
-- **c.** Declarative APIs
-- **d.** Service meshes
+- **c.** Immutable infrastructure
+- **d.** Declarative APIs
 
 <details>
 <summary>Show answer and explanation</summary>
 
 **Answer: b**
 
-- **a** ❌ Immutable infrastructure is named in the definition: components are replaced with new versions rather than changed in place.
-- **b** ✅ Correct. GitOps is a popular cloud native delivery practice, but it is not one of the five techniques the CNCF definition lists.
-- **c** ❌ Declarative APIs are named in the definition: you state the desired outcome and the system reconciles toward it.
-- **d** ❌ Service meshes are one of the five techniques the definition names, alongside containers, microservices, immutable infrastructure and declarative APIs.
+- **a** ❌ Service meshes are on the list the definition gives, alongside containers, multi-tenancy, microservices, immutable infrastructure, serverless and declarative APIs.
+- **b** ✅ Correct. GitOps is a popular cloud native delivery practice, but the CNCF definition does not list it.
+- **c** ❌ Immutable infrastructure is named in the definition: components are replaced with new versions rather than changed in place.
+- **d** ❌ Declarative APIs are named in the definition: you state the desired outcome and the system reconciles toward it.
 
-**The concept.** The CNCF definition names five exemplary techniques: containers, service meshes, microservices, immutable infrastructure and declarative APIs.
+**The concept.** The CNCF definition (v1.1) lists containers, service meshes, multi-tenancy, microservices, immutable infrastructure, serverless and declarative APIs.
 
-**Why this is correct.** The definition lists containers, service meshes, microservices, immutable infrastructure and declarative APIs, and says these enable loosely coupled, resilient, manageable and observable systems. GitOps builds on declarative APIs and is widely used in cloud native delivery, which is what makes it tempting, but the definition does not name it. The same trap applies to serverless and message queues.
+**Why this is correct.** Version 1.1 of the definition lists containers, service meshes, multi-tenancy, microservices, immutable infrastructure, serverless and declarative APIs, and describes loosely coupled systems that are secure, resilient, manageable, sustainable and observable. GitOps builds on declarative APIs and is widely used in cloud native delivery, which is what makes it tempting, but the definition does not name it. The same trap applies to message queues and CI/CD pipelines.
 
 **How to reason it out**
 
-1. Recall the five techniques the CNCF definition names.
+1. Recall the techniques the CNCF definition lists.
 2. Check each option against that list.
-3. Remember that popular practices built on top of those techniques, such as GitOps or serverless, are not on the list.
+3. Remember that popular practices built on top of those techniques, such as GitOps, are not on the list.
 4. Pick the option that is missing from the definition.
 
-> **Exam tip:** CNCF definition: containers, service meshes, microservices, immutable infrastructure, declarative APIs. GitOps and serverless are practices, not the five.
+> **Exam tip:** CNCF definition: containers, service meshes, multi-tenancy, microservices, immutable infrastructure, serverless, declarative APIs. GitOps is not listed.
 
 </details>
 

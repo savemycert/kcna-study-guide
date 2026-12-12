@@ -1,6 +1,6 @@
 # KCNA Study Guide: Kubernetes and Cloud Native Associate (KCNA)
 
-A free, open study guide for the **Kubernetes and Cloud Native Associate (KCNA) (KCNA)** exam: revision notes for every domain, side-by-side comparisons of commonly confused services, a glossary, 20 worked sample questions, and the official syllabus as a checklist with a full free lesson for every topic.
+A free, open study guide for the **Kubernetes and Cloud Native Associate (KCNA)** exam: revision notes for every domain, side-by-side comparisons of commonly confused services, a glossary, 20 worked sample questions, and the official syllabus as a checklist with a full free lesson for every topic.
 
 Maintained by [SaveMyCert](https://www.savemycert.com/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide), where you can read every lesson free, [practice with explained questions](https://www.savemycert.com/practice/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) and [take timed mock exams](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide).
 
@@ -146,8 +146,8 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 - [ ] **Cloud Native Ecosystem and Principles**
   <br>Cloud-native principles (autoscaling, serverless, microservices, immutability, declarative APIs) and the CNCF project and ecosystem landscape.
   - 📖 Lesson: [Cloud Native Principles and the CNCF Ecosystem](https://www.savemycert.com/revision/kubernetes-cloud-native-associate/cloud-native-principles-cncf-ecosystem/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide)
-  - Must know: The CNCF definition names five techniques: containers, service meshes, microservices, immutable infrastructure, and declarative APIs. GitOps and serverless are popular practices, not among the five.
-  - Must know: Cloud native systems aim to be loosely coupled, resilient, manageable, and observable, with change driven by automation.
+  - Must know: The CNCF definition (v1.1) lists containers, service meshes, multi-tenancy, microservices, immutable infrastructure, serverless, and declarative APIs. GitOps is a popular practice, not on the list.
+  - Must know: Cloud native systems aim to be loosely coupled, secure, resilient, manageable, sustainable, and observable, with change driven by automation.
 - [ ] **Cloud Native Community and Collaboration**
   <br>How the cloud-native community works: CNCF project maturity levels (Sandbox, Incubating, Graduated), governance, open-source collaboration, and the roles and personas in the ecosystem.
   - 📖 Lesson: [CNCF Community, Project Maturity Levels, and Open Source Governance](https://www.savemycert.com/revision/kubernetes-cloud-native-associate/cncf-community-project-maturity-governance/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide)
