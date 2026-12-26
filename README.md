@@ -1,8 +1,8 @@
 # KCNA Study Guide: Kubernetes and Cloud Native Associate (KCNA)
 
-A free, open study guide for the **Kubernetes and Cloud Native Associate (KCNA)** exam: revision notes for every domain, side-by-side comparisons of commonly confused services, a glossary, 20 worked sample questions, and the official syllabus as a checklist with a full free lesson for every topic.
+A free, open study guide for the **Kubernetes and Cloud Native Associate (KCNA)** exam: revision notes for every domain, side-by-side comparisons of commonly confused services, a glossary, 20 worked sample questions, and the official syllabus as a checklist with a full lesson for every topic.
 
-Maintained by [SaveMyCert](https://www.savemycert.com/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide), where you can read every lesson free, [practice with explained questions](https://www.savemycert.com/practice/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) and [take timed mock exams](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide).
+Maintained by [SaveMyCert](https://www.savemycert.com/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide), where a free account opens every lesson, with [explained practice questions](https://www.savemycert.com/practice/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) every day and one free 10-question timed mock. Unlimited practice and full-length [mock exams](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) are a one-time paid upgrade.
 
 ## Contents
 
@@ -59,11 +59,11 @@ That is 4 domains and 13 topics. Spend your time in proportion to the weights: t
 
 ## Syllabus checklist
 
-Tick each topic off once you can explain it without notes. The "Must know" facts are the ones questions turn on. Each lesson link goes to the complete, free lesson.
+Tick each topic off once you can explain it without notes. The "Must know" facts are the ones questions turn on. Each lesson link goes to the full lesson. Lesson overviews are open to everyone, and a free account opens the complete notes.
 
 ### Domain 1: Kubernetes Fundamentals
 
-**Weight: 44%.** The Kubernetes object model, cluster administration, scheduling, and containerization. Official weighting 44%.
+**Weight: 44%.** The Kubernetes object model, cluster administration, scheduling, and containerization.
 
 📝 Revision notes: [Domain 1: Kubernetes Fundamentals](notes/domain-1-kubernetes-fundamentals.md)
 
@@ -90,7 +90,7 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ### Domain 2: Container Orchestration
 
-**Weight: 28%.** Networking, security, troubleshooting, and storage for orchestrated workloads. Official weighting 28%.
+**Weight: 28%.** Networking, security, troubleshooting, and storage for orchestrated workloads.
 
 📝 Revision notes: [Domain 2: Container Orchestration](notes/domain-2-container-orchestration.md)
 
@@ -117,7 +117,7 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ### Domain 3: Cloud Native Application Delivery
 
-**Weight: 16%.** Delivering and debugging applications on cloud-native platforms. Official weighting 16%.
+**Weight: 16%.** Delivering and debugging applications on cloud-native platforms.
 
 📝 Revision notes: [Domain 3: Cloud Native Application Delivery](notes/domain-3-cloud-native-application-delivery.md)
 
@@ -134,7 +134,7 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ### Domain 4: Cloud Native Architecture
 
-**Weight: 12%.** Observability, cloud-native principles and the CNCF ecosystem, and community collaboration. Official weighting 12%.
+**Weight: 12%.** Observability, cloud-native principles and the CNCF ecosystem, and community collaboration.
 
 📝 Revision notes: [Domain 4: Cloud Native Architecture](notes/domain-4-cloud-native-architecture.md)
 
@@ -156,10 +156,10 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 ## How to study for KCNA
 
-1. **Read the lesson for each topic** in the checklist above, starting with the heaviest domain. Every lesson is free on the [KCNA revision notes](https://www.savemycert.com/revision/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide).
+1. **Read the lesson for each topic** in the checklist above, starting with the heaviest domain. They are all in the [KCNA revision notes](https://www.savemycert.com/revision/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide), free with an account.
 2. **Practice straight after reading.** Answer [KCNA practice questions](https://www.savemycert.com/practice/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) on the topic you just read. Each option comes with an explanation of why it is right or wrong.
 3. **Review what you got wrong**, re-read that lesson section, and tick the topic off only when you get its questions right.
-4. **Take a full-length [KCNA mock exam](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide)** under the real time limit. Aim to pass mocks comfortably before you book.
+4. **Take a full-length [KCNA mock exam](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide)** under the real time limit (full-length mocks need Pro). Aim to pass mocks comfortably before you book.
 5. **On the last day**, skim the [KCNA cheat sheet](https://www.savemycert.com/cheat-sheet/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide) instead of starting anything new.
 
 ## Sample questions
@@ -170,9 +170,9 @@ Tick each topic off once you can explain it without notes. The "Must know" facts
 
 - [KCNA certification page and curriculum](https://training.linuxfoundation.org/certification/kubernetes-cloud-native-associate/): the official source (The Linux Foundation)
 - [KCNA certification overview](https://www.savemycert.com/certifications/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide)
-- [KCNA revision notes](https://www.savemycert.com/revision/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide): every lesson, free to read
+- [KCNA revision notes](https://www.savemycert.com/revision/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide): every lesson, free with an account
 - [KCNA practice questions](https://www.savemycert.com/practice/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide): with an explanation on every option
-- [KCNA mock exams](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide): full-length and timed
+- [KCNA mock exams](https://www.savemycert.com/mocks/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide): timed; one 10-question mock is free, full-length mocks need Pro
 - [KCNA cheat sheet](https://www.savemycert.com/cheat-sheet/kubernetes-cloud-native-associate/?utm_source=github&utm_medium=readme&utm_campaign=kcna-study-guide): the key facts on one page
 - [All certification study guides](https://github.com/savemycert/certification-study-guides)
 
